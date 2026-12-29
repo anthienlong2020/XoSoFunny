@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Xổ số FUNNY</title>
+<title>Ai may mắn hơn?</title>
 <meta name="description" content="Mini game giải trí: máy đoán theo thống kê, bạn chọn số, bấm FUNNY xem ai may mắn hơn.">
 <meta name="theme-color" content="#ffcf33">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -62,7 +62,7 @@ li small{color:var(--dim);font-size:14px;grid-column:1/-1}
 @media(max-width:679px){.row{grid-template-columns:42px minmax(0,1fr) auto;gap:4px 6px}.row .balls{gap:3px}.row .b{width:30px;height:30px;font-size:14px}.pct{min-width:40px}#reset{white-space:nowrap;font-size:15px}.low h2{font-size:20px}.grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
-<header><h1>Xổ số FUNNY</h1><div class="seg" role="group" aria-label="Loại xổ số"><button id="gm" aria-pressed="true">6/45</button><button id="gp" aria-pressed="false">6/55</button></div></header>
+<header><h1>Ai may mắn hơn?</h1><div class="seg" role="group" aria-label="Loại xổ số"><button id="gm" aria-pressed="true">6/45</button><button id="gp" aria-pressed="false">6/55</button></div></header>
 <main>
 <section class="pc"><div class="top"><h2>1. Số của C</h2></div>
 <label for="win">Đoán theo thống kê</label><select id="win"></select>
@@ -91,7 +91,7 @@ li small{color:var(--dim);font-size:14px;grid-column:1/-1}
 <script src="data.js"></script><script src="game.js"></script>
 <script>{
 const $=i=>document.getElementById(i),{pad,parse,pick,top,draw,luck,judge}=XS;
-const KEY='xosofunny1',N={m:45,p:55},TEN={m:'6/45',p:'6/55'},COL=['#e5285f','#1f63e0','#12a46b','#f08a00','#8b3fd1','#0a8fa8'];
+const KEY='aimaymanhon1',N={m:45,p:55},TEN={m:'6/45',p:'6/55'},COL=['#e5285f','#1f63e0','#12a46b','#f08a00','#8b3fd1','#0a8fa8'];
 const col=n=>COL[n%6],ball=(n,x='')=>`<span class="b ${x}" style="--k:${col(n)}">${pad(n)}</span>`;
 let S={g:'m',w:'all',sel:{m:[],p:[]},score:{C:0,L:0,H:0},hist:[]};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.sel&&o.score&&Array.isArray(o.hist))S=Object.assign(S,o)}catch(e){}
