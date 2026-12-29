@@ -37,6 +37,8 @@ label{display:block;font-weight:700;margin-bottom:4px}
 .grid [aria-pressed=true]{background:var(--l);border-color:var(--l);color:#fff}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .acts button,.plain{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:0 16px;font-weight:700}
+details{margin-top:14px;border-top:2px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;border:2px solid var(--ink);border-radius:99px;padding:8px 16px;list-style:none;width:fit-content}summary::-webkit-details-marker{display:none}
+details form{display:grid;gap:10px;margin-top:12px}input{font:inherit;font-size:16px;color:inherit;width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}#save{background:var(--c);border-color:var(--c);color:#fff}.hint{font-size:15px;color:var(--dim)}
 .stage{background:var(--ink);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .drum{position:relative;width:min(270px,74vw);aspect-ratio:270/300;flex:none}
 .drum svg{position:absolute;inset:0;width:100%;height:100%}
@@ -66,7 +68,14 @@ li small{color:var(--dim);font-size:14px;grid-column:1/-1}
 <main>
 <section class="pc"><div class="top"><h2>1. Số của C</h2></div>
 <label for="win">Đoán theo thống kê</label><select id="win"></select>
-<p id="info" style="font-size:15px;color:var(--dim);margin:6px 0 10px"></p><div id="rc"></div></section>
+<p id="info" style="font-size:15px;color:var(--dim);margin:6px 0 10px"></p><div id="rc"></div>
+<details id="add"><summary>Nhập kết quả mới</summary><form id="form"><p id="nk" style="font-weight:700"></p>
+<div><label for="fd">Ngày quay</label><input id="fd" type="date" required></div>
+<div><label for="fn">6 số chính</label><input id="fn" inputmode="numeric" autocomplete="off" placeholder="07 20 21 44 45 51" required></div>
+<p class="hint">Gõ liền cũng được, mỗi số 2 chữ số: 072021444551. Không nhập số đặc biệt của 6/55.</p>
+<div class="balls" id="fp"></div>
+<div class="acts" style="margin:0"><button id="save">Lưu kỳ này</button><button type="button" id="del" hidden></button></div>
+<p id="fm" role="status" style="font-size:15px;font-weight:700"></p></form></details></section>
 <section class="pl"><div class="top"><h2>2. Số của L</h2><b id="cnt"></b></div>
 <div class="grid" id="grid"></div>
 <div class="acts"><button id="rand">Bốc đại</button><button id="undo">Bỏ số cuối</button><button id="clr">Chọn lại</button></div><div id="rl"></div></section>
@@ -112,7 +121,7 @@ function draw2(){const s=S.sel[S.g];$('gm').setAttribute('aria-pressed',S.g==='m
   $('sc').textContent=S.score.C;$('sl').textContent=S.score.L;$('sh').textContent=S.score.H;$('st').textContent=S.score.C+S.score.L+S.score.H;
   $('hist').innerHTML=S.hist.length?S.hist.map(h=>`<li><span class="balls">${h.w.map(n=>ball(+n)).join('')}</span><b>${h.r==='H'?'Hòa':h.r+' thắng'}</b><small>${TEN[h.g]}: C ${+h.c}%, L ${+h.l}%</small></li>`).join(''):'<li>Chưa có ván nào. Chọn 6 số rồi bấm FUNNY.</li>'}
 function clean(){last=null;$('out').innerHTML='<span class="b e">?</span>'.repeat(6);$('say').textContent='';$('note').textContent=S.sel[S.g].length<6?`L chọn thêm ${6-S.sel[S.g].length} số nữa nhé`:'Sẵn sàng, bấm FUNNY đi!';['c','l'].forEach(x=>{$('b'+x).style.width=0;$('t'+x).textContent='0%'})}
-function setGame(){$('grid').innerHTML=Array.from({length:N[S.g]},(_,i)=>`<button data-n="${i+1}" aria-pressed="false">${pad(i+1)}</button>`).join('');opts();calc();clean();draw2();fill();save()}
+function setGame(){$('grid').innerHTML=Array.from({length:N[S.g]},(_,i)=>`<button data-n="${i+1}" aria-pressed="false">${pad(i+1)}</button>`).join('');opts();calc();clean();draw2();fill();save();form();$('fm').textContent=''}
 function change(f){if(busy)return;f(S.sel[S.g]);clean();draw2();save()}
 $('grid').onclick=e=>{const n=+e.target.dataset.n;if(n)change(s=>{const i=s.indexOf(n);i>=0?s.splice(i,1):s.length<6&&s.push(n)})};
 $('rand').onclick=()=>change(s=>s.splice(0,6,...draw(N[S.g])));$('undo').onclick=()=>change(s=>s.pop());$('clr').onclick=()=>change(s=>s.length=0);
@@ -141,11 +150,35 @@ $('fun').onclick=async()=>{const s=S.sel[S.g];if(busy)return;if(s.length<6){$('n
   $('note').textContent=tie?(r==='H'?'Hai bên bằng nhau, cả khoảng cách cũng bằng.':(no?'Không ai trúng số nào, ':'Phần trăm bằng nhau, ')+`nhưng số của ${r} nằm gần số quay hơn.`):`C trúng ${c.rows[3].hit} số, L trúng ${l.rows[3].hit} số.`+((r==='C'?c.rows[3].hit-l.rows[3].hit:l.rows[3].hit-c.rows[3].hit)<=0?` ${r} trúng ở các số chọn trước nên điểm cao hơn.`:'');
   [['c',c],['l',l]].forEach(([x,v])=>{$('b'+x).style.width=v.pct+'%';$('t'+x).textContent=Math.round(v.pct)+'%'});
   busy=false;$('fun').disabled=false;draw2();save()};
-// Lay them ky moi tu kho du lieu cong khai; khong co mang thi dung ban co san
-async function sync(g){try{const t=await(await fetch(`https://raw.githubusercontent.com/vietvudanh/vietlott-data/main/data/power${g==='m'?645:655}.jsonl`)).text(),D=KQ[g],m={};
-  for(const x of t.trim().split('\n').slice(-400)){const r=JSON.parse(x);m[+r.id]=r}
-  let add=0;for(let r;r=m[D.length+1];add++){const n=r.result.slice(0,6).map(Number).sort((a,b)=>a-b);if(!/^\d{4}-\d\d-\d\d$/.test(r.date)||new Set(n).size!==6||!n.every(v=>Number.isInteger(v)&&v>0&&v<=N[g]))break;D.push(r.date.replace(/-/g,'')+n.map(pad).join(''))}
-  if(add){while(busy)await wait(300);if(S.g===g){opts();calc();clean();draw2()}}}catch(e){}}
+// Ky them sau ban goc: nhap tay (L) hoac lay tu kho cong khai (K), luu tren may nay
+const XK='aimaymanhon_ky',BASE={m:KQ.m.length,p:KQ.p.length},DAY={m:[0,3,5],p:[2,4,6]};let X={m:[],p:[]};
+const okKy=(g,v,prev)=>/^\d{20}$/.test(v)&&parse(v).n.every((n,i,a)=>n>0&&n<=N[g]&&(!i||n>a[i-1]))&&v.slice(0,8)>prev.slice(0,8);
+const keep=()=>{try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){}};
+function ghep(g){KQ[g].length=BASE[g];X[g]=X[g].filter(x=>x.i>BASE[g]).sort((a,b)=>a.i-b.i);const ok=[];for(const x of X[g]){if(x.i!==KQ[g].length+1||!okKy(g,x.v,KQ[g][KQ[g].length-1]))break;KQ[g].push(x.v);ok.push(x)}X[g]=ok}
+try{const o=JSON.parse(localStorage.getItem(XK));if(o&&Array.isArray(o.m)&&Array.isArray(o.p))X=o}catch(e){}
+ghep('m');ghep('p');
+const iso=t=>new Date(t).toISOString().slice(0,10),vn=()=>Date.now()+7*36e5;
+function toi(g){const d=KQ[g][KQ[g].length-1];let t=Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8));do t+=864e5;while(!DAY[g].includes(new Date(t).getUTCDay()));return t}
+const daQuay=t=>vn()>=t+18*36e5;
+function form(){const g=S.g,t=toi(g),h=iso(t).split('-').reverse().join('/');$('nk').textContent=`${TEN[g]}, kỳ ${KQ[g].length+1}`+(daQuay(t)?'':`: quay ngày ${h}, chưa có kết quả`);
+  $('fd').value=iso(t);$('fd').max=iso(vn());$('fn').value='';$('fp').innerHTML='';const x=X[g][X[g].length-1];$('del').hidden=!(x&&x.s==='L');$('del').textContent=x?`Bỏ kỳ ${x.i} vừa nhập`:''}
+const doc=()=>{const v=$('fn').value.trim();return(/\D/.test(v)?v.split(/\D+/).filter(Boolean):v.match(/\d{1,2}/g)||[]).map(Number)};
+$('fn').oninput=()=>{$('fm').textContent='';$('fp').innerHTML=doc().slice(0,6).map(n=>n>0&&n<=N[S.g]?ball(n):'<span class="b e">!</span>').join('')};
+const moi=()=>{opts();calc();clean();draw2();form()};
+$('form').onsubmit=e=>{e.preventDefault();const g=S.g,a=doc(),d=$('fd').value,D=KQ[g],bao=t=>$('fm').textContent=t;if(busy)return bao('Đợi quay xong đã nhé.');
+  if(a.length!==6)return bao(`Cần đúng 6 số, đang có ${a.length} số.`);if(a.some(n=>n<1||n>N[g]))return bao(`Mỗi số phải từ 01 đến ${N[g]}.`);if(new Set(a).size<6)return bao('Có số bị trùng.');
+  if(!/^\d{4}-\d\d-\d\d$/.test(d))return bao('Chọn ngày quay.');const t=Date.parse(d);if(!daQuay(t))return bao('Ngày này chưa quay, chưa có kết quả.');
+  const v=d.replace(/-/g,'')+a.sort((x,y)=>x-y).map(pad).join('');if(!okKy(g,v,D[D.length-1]))return bao(`Ngày phải sau kỳ trước (${ngay(D[D.length-1])}).`);
+  X[g].push({i:D.length+1,v,s:'L'});ghep(g);keep();moi();bao(`Đã lưu kỳ ${KQ[g].length}. Số của C đã tính lại.`)};
+$('del').onclick=()=>{const g=S.g,x=X[g][X[g].length-1];if(busy||!x||x.s!=='L')return;X[g].pop();ghep(g);keep();moi();$('fm').textContent=`Đã bỏ kỳ ${x.i}.`};
+// Chi len mang khi da qua gio quay ma con thieu ky, hoac can doi chieu ky nhap tay. Khong co mang thi bo qua.
+async function sync(g){if(!daQuay(toi(g)+36e5)&&!X[g].some(x=>x.s==='L'))return;
+  try{const q=await fetch(`https://raw.githubusercontent.com/vietvudanh/vietlott-data/main/data/power${g==='m'?645:655}.jsonl`);if(!q.ok)return;const m={};
+  for(const l of(await q.text()).trim().split('\n').slice(-400)){const r=JSON.parse(l);if(/^\d{4}-\d\d-\d\d$/.test(r.date)&&Array.isArray(r.result))m[+r.id]=r.date.replace(/-/g,'')+r.result.slice(0,6).map(Number).sort((a,b)=>a-b).map(pad).join('')}
+  while(busy)await wait(300);let sua=[],doi=0;
+  for(const x of X[g])if(x.s==='L'&&m[x.i]&&okKy(g,m[x.i],KQ[g][x.i-2])){if(m[x.i]!==x.v)sua.push(x.i);x.v=m[x.i];x.s='K';doi=1}
+  ghep(g);for(let v;(v=m[KQ[g].length+1])&&okKy(g,v,KQ[g][KQ[g].length-1]);){X[g].push({i:KQ[g].length+1,v,s:'K'});ghep(g);doi=1}
+  if(doi){keep();if(S.g===g){moi();if(sua.length)$('fm').textContent=`Kỳ ${sua.join(', ')} nhập khác với kho kết quả, game đã sửa theo kho.`}}}catch(e){}}
 setGame();sync('m');sync('p');
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
