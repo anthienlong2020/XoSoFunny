@@ -19,6 +19,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 .seg{display:flex;background:var(--ink);border-radius:99px;padding:4px}
 .seg button{border:0;background:none;color:#fff;border-radius:99px;padding:0 20px;font-weight:700}
 .seg [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.hr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#cai{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:0 20px;font-weight:700;min-height:52px}#hd{margin-top:18px}
 main{display:grid;gap:18px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
 section{background:var(--paper);border-radius:24px;padding:18px}
 .top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -64,7 +65,8 @@ li small{color:var(--dim);font-size:14px;grid-column:1/-1}
 @media(max-width:679px){.row{grid-template-columns:42px minmax(0,1fr) auto;gap:4px 6px}.row .balls{gap:3px}.row .b{width:30px;height:30px;font-size:14px}.pct{min-width:40px}#reset{white-space:nowrap;font-size:15px}.low h2{font-size:20px}.grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
-<header><h1>Ai may mắn hơn?</h1><div class="seg" role="group" aria-label="Loại xổ số"><button id="gm" aria-pressed="true">6/45</button><button id="gp" aria-pressed="false">6/55</button></div></header>
+<header><h1>Ai may mắn hơn?</h1><div class="hr"><button id="cai" hidden>Cài app</button><div class="seg" role="group" aria-label="Loại xổ số"><button id="gm" aria-pressed="true">6/45</button><button id="gp" aria-pressed="false">6/55</button></div></div></header>
+<section id="hd" hidden><div class="top"><h2>Cài app vào máy</h2><button class="plain" id="dong">Đóng</button></div><p id="cach"></p></section>
 <main>
 <section class="pc"><div class="top"><h2>1. Số của C</h2></div>
 <label for="win">Đoán theo thống kê</label><select id="win"></select>
@@ -94,6 +96,7 @@ li small{color:var(--dim);font-size:14px;grid-column:1/-1}
 <div class="low"><section><div class="top"><h2>Các ván gần đây</h2><button class="plain" id="reset">Tính lại từ đầu</button></div><ol id="hist"></ol></section>
 <section class="rule"><h2 style="margin-bottom:8px">Luật chơi</h2>
 <p>Bộ 3, 4, 5 số là 3, 4, 5 số được chọn đầu tiên, nên số chọn trước quan trọng hơn.</p>
+<p>Dòng chữ nhỏ "Kết quả cũ" ở mục 1 cho biết trong các kỳ Vietlott đã quay, bộ số nào từng cùng ra nhiều kỳ nhất. Dòng này để xem cho biết, không phải số C đoán và không tính điểm.</p>
 <p>Độ may mắn là trung bình phần trăm trúng của bốn bộ 3, 4, 5, 6 số. Ai cao hơn thì thắng. Bằng nhau thì ai có số nằm gần số quay hơn sẽ thắng.</p>
 <p>Nút FUNNY quay số trong máy của bạn, không phải kết quả Vietlott thật. 6/55 không tính số đặc biệt.</p></section></div>
 <footer>Trò chơi giải trí. Mỗi kỳ quay độc lập, thống kê cũ không làm tăng cơ hội trúng.</footer></div>
@@ -111,7 +114,7 @@ function rows(sel,L,info){return[3,4,5,6].map((k,i)=>{const r=L&&L.rows[i],a=sel
   let b=a.map(n=>ball(n,r&&last.win.includes(n)?'hit':'')).join('');for(let j=a.length;j<k;j++)b+='<span class="b e">?</span>';
   return`<div class="row"><b>${k} số</b><div class="balls ${r?'miss':''}">${b}</div><span class="pct">${r?Math.round(r.pct)+'%':''}</span>${info?`<small>${info[i]}</small>`:''}</div>`}).join('')}
 function calc(){const D=data(),w=S.w==='all'?D.length:Math.min(+S.w,D.length),H=D.slice(-w).map(s=>parse(s).n);
-  cp=pick(H,N[S.g]);tops=[3,4,5,6].map(k=>{const t=top(H,k);return t.n<2?`Chưa có bộ ${k} số nào ra lại`:`Hay ra nhất: ${t.set} (${t.n} lần${t.same>1?`, cùng ${t.same-1} bộ khác`:''})`});
+  cp=pick(H,N[S.g]);tops=[3,4,5,6].map(k=>{const t=top(H,k);return t.n<2?`Kết quả cũ: chưa bộ ${k} số nào ra quá 1 kỳ`:`Kết quả cũ: bộ ${t.set.replace(/ /g,'-')} ra nhiều nhất, ${t.n} kỳ${t.same>1?` (${t.same-1} bộ khác cũng ${t.n} kỳ)`:''}`});
   $('info').textContent=`Kỳ ${D.length-w+1} đến ${D.length}, mới nhất ngày ${ngay(D[D.length-1])}`}
 function opts(){const n=data().length;$('win').innerHTML=[100,500,1000,1500].filter(x=>x<n).map(x=>`<option value="${x}">${x.toLocaleString('vi-VN')} kết quả gần nhất</option>`).join('')+`<option value="all">Tất cả ${n.toLocaleString('vi-VN')} kết quả</option>`;
   if(![...$('win').options].some(o=>o.value===S.w))S.w='all';$('win').value=S.w}
@@ -180,5 +183,13 @@ async function sync(g){if(!daQuay(toi(g)+36e5)&&!X[g].some(x=>x.s==='L'))return;
   ghep(g);for(let v;(v=m[KQ[g].length+1])&&okKy(g,v,KQ[g][KQ[g].length-1]);){X[g].push({i:KQ[g].length+1,v,s:'K'});ghep(g);doi=1}
   if(doi){keep();if(S.g===g){moi();if(sua.length)$('fm').textContent=`Kỳ ${sua.join(', ')} nhập khác với kho kết quả, game đã sửa theo kho.`}}}catch(e){}}
 setGame();sync('m');sync('p');
+// Nut cai app: tu an khi dang mo ban da cai
+let moiCai=null;const daCai=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+if(!daCai())$('cai').hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();moiCai=e});
+addEventListener('appinstalled',()=>{moiCai=null;$('cai').hidden=true;$('hd').hidden=true});
+$('cai').onclick=async()=>{if(moiCai){const e=moiCai;moiCai=null;e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')$('cai').hidden=true;return}
+  const u=navigator.userAgent;$('cach').textContent=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'Mở trang này bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn "Thêm vào MH chính", rồi bấm Thêm.':/Android/.test(u)?'Mở trang này bằng Chrome, bấm dấu ba chấm ở góc trên bên phải, chọn "Thêm vào màn hình chính" hoặc "Cài đặt ứng dụng".':'Mở trang này bằng Chrome hoặc Edge, bấm biểu tượng cài đặt ở cuối thanh địa chỉ. Nếu không thấy biểu tượng, có thể app đã được cài trên máy này rồi.';$('hd').hidden=false};
+$('dong').onclick=()=>$('hd').hidden=true;
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
