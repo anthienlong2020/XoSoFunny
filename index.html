@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xổ số FUNNY</title>
+<meta name="description" content="Mini game giải trí: máy đoán theo thống kê, bạn chọn số, bấm FUNNY xem ai may mắn hơn.">
+<meta name="theme-color" content="#ffcf33">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffcf33;--ink:#2b1650;--c:#e5285f;--l:#1f63e0;--win:#12a46b;--paper:#fff;--dim:#6a5c86;--line:#e4dcf0}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}[hidden]{display:none!important}
+body{background:var(--sun);color:var(--ink);font:500 17px/1.45 "Baloo 2","Segoe UI",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800}h2{font-size:24px;line-height:1.15;font-weight:800}
+.wrap{max-width:1240px;margin:auto;padding:18px max(16px,3vw) 0}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:var(--ink);border-radius:99px;padding:4px}
+.seg button{border:0;background:none;color:#fff;border-radius:99px;padding:0 20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+main{display:grid;gap:18px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+section{background:var(--paper);border-radius:24px;padding:18px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pc h2{color:var(--c)}.pl h2{color:var(--l)}
+select{width:100%;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;font-size:16px}
+label{display:block;font-weight:700;margin-bottom:4px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:9px 0;border-top:2px solid var(--line)}
+.row b{font-weight:700}.row small{grid-column:2/-1;color:var(--dim);font-size:14px;line-height:1.3}
+.balls{display:flex;flex-wrap:wrap;gap:4px}
+.b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;line-height:1;color:#fff;background:var(--k);box-shadow:inset -3px -4px 0 #0002,inset 3px 3px 0 #fff4}
+.b.e{background:#fff;box-shadow:inset 0 0 0 2px var(--line);color:var(--dim)}
+.miss .b:not(.hit){opacity:.35}.b.hit{outline:3px solid var(--win);outline-offset:1px}
+.pct{font-weight:800;font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:10px 0 12px}
+.grid button{border:2px solid var(--line);background:#fff;border-radius:10px;min-height:44px;padding:0;font-weight:700}
+.grid [aria-pressed=true]{background:var(--l);border-color:var(--l);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.acts button,.plain{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:0 16px;font-weight:700}
+.stage{background:var(--ink);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.drum{position:relative;width:min(270px,74vw);aspect-ratio:270/300;flex:none}
+.drum svg{position:absolute;inset:0;width:100%;height:100%}
+#fun{border:0;border-radius:99px;background:var(--c);color:#fff;font-size:30px;font-weight:800;min-height:68px;padding:0 44px;box-shadow:0 7px 0 #98113a}
+#fun:active{transform:translateY(5px);box-shadow:0 2px 0 #98113a}#fun:disabled{filter:grayscale(.6);cursor:wait}
+#out{justify-content:center;min-height:46px;gap:7px}#out .b{width:44px;height:44px;font-size:19px}
+#out .b.e{background:#ffffff1c;box-shadow:none;color:#fff}
+.pop{animation:pop .35s}@keyframes pop{from{transform:scale(.2)}70%{transform:scale(1.2)}}
+.say{font-size:26px;font-weight:800;line-height:1.15}.note{color:#d9cdf0;font-size:15px}
+.duel{width:100%;display:grid;gap:8px;text-align:left}
+.duel div{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:8px;align-items:center;font-weight:700}
+.duel i{height:22px;border-radius:99px;background:#ffffff24;overflow:hidden;display:block}
+.duel i u{display:block;height:100%;width:0;border-radius:99px;transition:width .7s}
+.duel span:last-child{text-align:right;font-size:20px;font-variant-numeric:tabular-nums}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.score div{background:#ffffff14;border-radius:14px;padding:8px 4px}.score b{display:block;font-size:28px;line-height:1.1;font-weight:800}.score span{font-size:14px}
+.low{margin-top:18px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:2px solid var(--line)}
+li small{color:var(--dim);font-size:14px;grid-column:1/-1}
+.rule p+p{margin-top:8px}footer{padding:18px 0 28px;font-size:15px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);align-items:start}.low{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+@media(min-width:680px) and (max-width:999px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.stage{grid-column:1/-1}}
+@media(max-width:679px){.row{grid-template-columns:42px minmax(0,1fr) auto;gap:4px 6px}.row .balls{gap:3px}.row .b{width:30px;height:30px;font-size:14px}.pct{min-width:40px}#reset{white-space:nowrap;font-size:15px}.low h2{font-size:20px}.grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<header><h1>Xổ số FUNNY</h1><div class="seg" role="group" aria-label="Loại xổ số"><button id="gm" aria-pressed="true">6/45</button><button id="gp" aria-pressed="false">6/55</button></div></header>
+<main>
+<section class="pc"><div class="top"><h2>1. Số của C</h2></div>
+<label for="win">Đoán theo thống kê</label><select id="win"></select>
+<p id="info" style="font-size:15px;color:var(--dim);margin:6px 0 10px"></p><div id="rc"></div></section>
+<section class="pl"><div class="top"><h2>2. Số của L</h2><b id="cnt"></b></div>
+<div class="grid" id="grid"></div>
+<div class="acts"><button id="rand">Bốc đại</button><button id="undo">Bỏ số cuối</button><button id="clr">Chọn lại</button></div><div id="rl"></div></section>
+<section class="stage" id="stage"><h2>3. Quay ngẫu nhiên</h2>
+<div class="drum"><svg viewBox="0 0 270 300" aria-hidden="true">
+<path d="M52 292 78 214h114l26 78z" fill="#e5285f"/><path d="M99 292l10-78h22v78zM163 292l-9-78h23l14 78z" fill="#fff"/><rect x="36" y="284" width="198" height="14" rx="7" fill="#ffcf33"/>
+<circle cx="135" cy="122" r="116" fill="#4a3580"/><g id="gb"></g>
+<path d="M46 98a94 94 0 0 1 62-66" stroke="#fff" stroke-opacity=".55" stroke-width="10" stroke-linecap="round" fill="none"/>
+<circle cx="135" cy="122" r="114" fill="none" stroke="#ffcf33" stroke-width="9"/><circle cx="135" cy="236" r="17" fill="#ffcf33"/><circle cx="135" cy="236" r="9" fill="#2b1650"/></svg></div>
+<div class="balls" id="out" aria-live="polite"></div>
+<button id="fun">FUNNY</button>
+<p class="say" id="say" aria-live="polite"></p><p class="note" id="note"></p>
+<div class="duel"><div><span>C</span><i><u id="bc" style="background:var(--c)"></u></i><span id="tc">0%</span></div><div><span>L</span><i><u id="bl" style="background:#5b93ff"></u></i><span id="tl">0%</span></div></div>
+<div class="score"><div><b id="sc">0</b><span>C thắng</span></div><div><b id="sl">0</b><span>L thắng</span></div><div><b id="sh">0</b><span>Hòa</span></div><div><b id="st">0</b><span>Số ván</span></div></div>
+</section></main>
+<div class="low"><section><div class="top"><h2>Các ván gần đây</h2><button class="plain" id="reset">Tính lại từ đầu</button></div><ol id="hist"></ol></section>
+<section class="rule"><h2 style="margin-bottom:8px">Luật chơi</h2>
+<p>Bộ 3, 4, 5 số là 3, 4, 5 số được chọn đầu tiên, nên số chọn trước quan trọng hơn.</p>
+<p>Độ may mắn là trung bình phần trăm trúng của bốn bộ 3, 4, 5, 6 số. Ai cao hơn thì thắng. Bằng nhau thì ai có số nằm gần số quay hơn sẽ thắng.</p>
+<p>Nút FUNNY quay số trong máy của bạn, không phải kết quả Vietlott thật. 6/55 không tính số đặc biệt.</p></section></div>
+<footer>Trò chơi giải trí. Mỗi kỳ quay độc lập, thống kê cũ không làm tăng cơ hội trúng.</footer></div>
+<script src="data.js"></script><script src="game.js"></script>
+<script>{
+const $=i=>document.getElementById(i),{pad,parse,pick,top,draw,luck,judge}=XS;
+const KEY='xosofunny1',N={m:45,p:55},TEN={m:'6/45',p:'6/55'},COL=['#e5285f','#1f63e0','#12a46b','#f08a00','#8b3fd1','#0a8fa8'];
+const col=n=>COL[n%6],ball=(n,x='')=>`<span class="b ${x}" style="--k:${col(n)}">${pad(n)}</span>`;
+let S={g:'m',w:'all',sel:{m:[],p:[]},score:{C:0,L:0,H:0},hist:[]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.sel&&o.score&&Array.isArray(o.hist))S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cp=[],tops=[],last=null,busy=false,armed=0;
+const data=()=>KQ[S.g],ngay=d=>`${d.slice(6,8)}/${d.slice(4,6)}/${d.slice(0,4)}`;
+function rows(sel,L,info){return[3,4,5,6].map((k,i)=>{const r=L&&L.rows[i],a=sel.slice(0,k);
+  let b=a.map(n=>ball(n,r&&last.win.includes(n)?'hit':'')).join('');for(let j=a.length;j<k;j++)b+='<span class="b e">?</span>';
+  return`<div class="row"><b>${k} số</b><div class="balls ${r?'miss':''}">${b}</div><span class="pct">${r?Math.round(r.pct)+'%':''}</span>${info?`<small>${info[i]}</small>`:''}</div>`}).join('')}
+function calc(){const D=data(),w=S.w==='all'?D.length:Math.min(+S.w,D.length),H=D.slice(-w).map(s=>parse(s).n);
+  cp=pick(H,N[S.g]);tops=[3,4,5,6].map(k=>{const t=top(H,k);return t.n<2?`Chưa có bộ ${k} số nào ra lại`:`Hay ra nhất: ${t.set} (${t.n} lần${t.same>1?`, cùng ${t.same-1} bộ khác`:''})`});
+  $('info').textContent=`Kỳ ${D.length-w+1} đến ${D.length}, mới nhất ngày ${ngay(D[D.length-1])}`}
+function opts(){const n=data().length;$('win').innerHTML=[100,500,1000,1500].filter(x=>x<n).map(x=>`<option value="${x}">${x.toLocaleString('vi-VN')} kết quả gần nhất</option>`).join('')+`<option value="all">Tất cả ${n.toLocaleString('vi-VN')} kết quả</option>`;
+  if(![...$('win').options].some(o=>o.value===S.w))S.w='all';$('win').value=S.w}
+function draw2(){const s=S.sel[S.g];$('gm').setAttribute('aria-pressed',S.g==='m');$('gp').setAttribute('aria-pressed',S.g==='p');
+  $('rc').innerHTML=rows(cp,last&&last.c,tops);$('rl').innerHTML=rows(s,last&&last.l);$('cnt').textContent=s.length+'/6 số';
+  $('grid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',s.includes(+b.dataset.n)));
+  $('sc').textContent=S.score.C;$('sl').textContent=S.score.L;$('sh').textContent=S.score.H;$('st').textContent=S.score.C+S.score.L+S.score.H;
+  $('hist').innerHTML=S.hist.length?S.hist.map(h=>`<li><span class="balls">${h.w.map(n=>ball(+n)).join('')}</span><b>${h.r==='H'?'Hòa':h.r+' thắng'}</b><small>${TEN[h.g]}: C ${+h.c}%, L ${+h.l}%</small></li>`).join(''):'<li>Chưa có ván nào. Chọn 6 số rồi bấm FUNNY.</li>'}
+function clean(){last=null;$('out').innerHTML='<span class="b e">?</span>'.repeat(6);$('say').textContent='';$('note').textContent=S.sel[S.g].length<6?`L chọn thêm ${6-S.sel[S.g].length} số nữa nhé`:'Sẵn sàng, bấm FUNNY đi!';['c','l'].forEach(x=>{$('b'+x).style.width=0;$('t'+x).textContent='0%'})}
+function setGame(){$('grid').innerHTML=Array.from({length:N[S.g]},(_,i)=>`<button data-n="${i+1}" aria-pressed="false">${pad(i+1)}</button>`).join('');opts();calc();clean();draw2();fill();save()}
+function change(f){if(busy)return;f(S.sel[S.g]);clean();draw2();save()}
+$('grid').onclick=e=>{const n=+e.target.dataset.n;if(n)change(s=>{const i=s.indexOf(n);i>=0?s.splice(i,1):s.length<6&&s.push(n)})};
+$('rand').onclick=()=>change(s=>s.splice(0,6,...draw(N[S.g])));$('undo').onclick=()=>change(s=>s.pop());$('clr').onclick=()=>change(s=>s.length=0);
+$('win').onchange=()=>{if(busy){$('win').value=S.w;return}S.w=$('win').value;calc();clean();draw2();save()};
+$('gm').onclick=()=>{if(!busy){S.g='m';setGame()}};$('gp').onclick=()=>{if(!busy){S.g='p';setGame()}};
+$('reset').onclick=()=>{if(busy)return;if(!armed){armed=1;$('reset').textContent='Bấm lần nữa để xóa điểm';setTimeout(()=>{armed=0;$('reset').textContent='Tính lại từ đầu'},3000);return}S.score={C:0,L:0,H:0};S.hist=[];draw2();save()};
+// Long cau: bong nay trong vong tron
+const still=matchMedia('(prefers-reduced-motion:reduce)');let P=[];
+function fill(){P=Array.from({length:17},(_,i)=>{const a=Math.PI*(i%7+1)/8,r=Math.floor(i/7);return{x:135+Math.cos(a)*(88-r*30),y:118+Math.sin(a)*(88-r*30),vx:0,vy:0,n:1+Math.floor(Math.random()*N[S.g])}});
+  $('gb').innerHTML=P.map(p=>`<g><circle r="15" fill="${col(p.n)}"/><circle cx="-5" cy="-6" r="4" fill="#fff" opacity=".45"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pad(p.n)}</text></g>`).join('');put()}
+function put(){[...$('gb').children].forEach((g,i)=>g.setAttribute('transform',`translate(${P[i].x.toFixed(1)} ${P[i].y.toFixed(1)})`))}
+function step(blow){for(const p of P){if(blow&&p.y>150){p.vy-=2+Math.random()*3;p.vx+=(Math.random()-.5)*7}p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;const dx=p.x-135,dy=p.y-122,d=Math.hypot(dx,dy);
+  if(d>94){const u=dx/d,v=dy/d,k=p.vx*u+p.vy*v;p.x=135+u*94;p.y=122+v*94;if(k>0){p.vx-=1.6*k*u;p.vy-=1.6*k*v}}}
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<30){const m=(30-d)/2,u=dx/d,v=dy/d;a.x-=u*m;a.y-=v*m;b.x+=u*m;b.y+=v*m;const k=(a.vx-b.vx)*u+(a.vy-b.vy)*v;if(k>0){a.vx-=k*u*.8;a.vy-=k*v*.8;b.vx+=k*u*.8;b.vy+=k*v*.8}}}}
+const wait=t=>new Promise(r=>setTimeout(r,t));
+$('fun').onclick=async()=>{const s=S.sel[S.g];if(busy)return;if(s.length<6){$('note').textContent=`L chọn thêm ${6-s.length} số nữa nhé, hoặc bấm Bốc đại`;$('grid').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'center'});return}
+  busy=true;$('fun').disabled=true;clean();draw2();$('note').textContent='Đang quay...';$('stage').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'nearest'});
+  const win=draw(N[S.g]),go=!still.matches;let blow=true,run=go;
+  if(go){const f=()=>{step(blow);put();if(run)requestAnimationFrame(f)};requestAnimationFrame(f);await wait(1300)}
+  for(let i=0;i<6;i++){const o=$('out').children[i];o.outerHTML=ball(win[i],'pop');if(go)await wait(380)}
+  blow=false;setTimeout(()=>run=false,1500);
+  const c=luck(cp,win),l=luck(s,win),r=judge(c,l),tie=Math.abs(c.pct-l.pct)<1e-9;last={win,c,l};
+  S.score[r]++;S.hist.unshift({g:S.g,w:win,c:Math.round(c.pct),l:Math.round(l.pct),r});S.hist.length=Math.min(S.hist.length,10);
+  $('say').textContent=r==='H'?'Hòa nhau rồi!':r==='L'?'L may mắn hơn!':'C may mắn hơn!';
+  const no=c.pct===0&&l.pct===0;
+  $('note').textContent=tie?(r==='H'?'Hai bên bằng nhau, cả khoảng cách cũng bằng.':(no?'Không ai trúng số nào, ':'Phần trăm bằng nhau, ')+`nhưng số của ${r} nằm gần số quay hơn.`):`C trúng ${c.rows[3].hit} số, L trúng ${l.rows[3].hit} số.`+((r==='C'?c.rows[3].hit-l.rows[3].hit:l.rows[3].hit-c.rows[3].hit)<=0?` ${r} trúng ở các số chọn trước nên điểm cao hơn.`:'');
+  [['c',c],['l',l]].forEach(([x,v])=>{$('b'+x).style.width=v.pct+'%';$('t'+x).textContent=Math.round(v.pct)+'%'});
+  busy=false;$('fun').disabled=false;draw2();save()};
+// Lay them ky moi tu kho du lieu cong khai; khong co mang thi dung ban co san
+async function sync(g){try{const t=await(await fetch(`https://raw.githubusercontent.com/vietvudanh/vietlott-data/main/data/power${g==='m'?645:655}.jsonl`)).text(),D=KQ[g],m={};
+  for(const x of t.trim().split('\n').slice(-400)){const r=JSON.parse(x);m[+r.id]=r}
+  let add=0;for(let r;r=m[D.length+1];add++){const n=r.result.slice(0,6).map(Number).sort((a,b)=>a-b);if(!/^\d{4}-\d\d-\d\d$/.test(r.date)||new Set(n).size!==6||!n.every(v=>Number.isInteger(v)&&v>0&&v<=N[g]))break;D.push(r.date.replace(/-/g,'')+n.map(pad).join(''))}
+  if(add){while(busy)await wait(300);if(S.g===g){opts();calc();clean();draw2()}}}catch(e){}}
+setGame();sync('m');sync('p');
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
